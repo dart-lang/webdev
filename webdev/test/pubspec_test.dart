@@ -9,8 +9,8 @@ import 'package:yaml/yaml.dart';
 /// A lock file with hosted `build_runner`, `build_web_compilers`, and optional
 /// `build_daemon`.
 PubspecLock _lockWith({
-  String buildWebCompilersVersion = '4.9.0',
   String? buildDaemonVersion,
+  String buildWebCompilersVersion = '4.9.0',
 }) => PubspecLock(
   loadYaml('''
 build_runner:
@@ -28,10 +28,39 @@ build_daemon:
 
 void main() {
   group('checkPubspecLock with build_daemon', () {
-    test('allows build_daemon 4.1.4 or newer', () async {
+    test('rejects build_daemon 4.1.2', () async {
+      await expectLater(
+        checkPubspecLock(
+          _lockWith(buildDaemonVersion: '4.1.2'),
+          requireBuildWebCompilers: true,
+          offline: true,
+        ),
+        throwsA(
+          isA<PackageException>()
+              .having(
+                (e) => e.details.single.error,
+                'error',
+                contains('build_daemon'),
+              )
+              .having(
+                (e) => e.details.single.error,
+                'error',
+                contains('dart pub upgrade build_daemon'),
+              )
+              .having(
+                (e) => e.details.single.error,
+                'error',
+                contains('^4.1.3'),
+              ),
+        ),
+      );
+    });
+
+    test('allows build_daemon 4.1.3 or newer', () async {
       await checkPubspecLock(
-        _lockWith(buildDaemonVersion: '4.1.4'),
+        _lockWith(buildDaemonVersion: '4.1.3'),
         requireBuildWebCompilers: true,
+        offline: true,
       );
     });
   });

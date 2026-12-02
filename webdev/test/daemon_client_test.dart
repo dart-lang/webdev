@@ -63,11 +63,17 @@ void main() {
           connect: (_, _, _) => Future.error(VersionSkew()),
         ),
         throwsA(
-          isA<DaemonException>().having(
-            (e) => e.message,
-            'message',
-            contains('Incompatible build_daemon version detected'),
-          ),
+          isA<DaemonException>()
+              .having(
+                (e) => e.message,
+                'message',
+                contains('Incompatible build_daemon version detected'),
+              )
+              .having(
+                (e) => e.message,
+                'message',
+                contains('dart pub global activate webdev'),
+              ),
         ),
       );
     });

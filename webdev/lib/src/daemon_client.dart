@@ -33,6 +33,8 @@ const versionSkewMessage =
     'Incompatible build_daemon version detected.\n\n'
     'Try upgrading `build_daemon` in your project:\n\n'
     '  dart pub upgrade build_daemon\n\n'
+    'If you are using a globally activated `webdev`, also try updating it:\n\n'
+    '  dart pub global activate webdev\n\n'
     'If the issue persists, another dependency might be constraining '
     '`build_daemon` to an older version. Try running:\n\n'
     '  dart pub upgrade\n\n';
