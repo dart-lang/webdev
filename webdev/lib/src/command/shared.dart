@@ -205,6 +205,7 @@ Future<void> validatePubspecLock(Configuration configuration) async {
     deprecatedJsInteropArgument: _deprecatedJsInteropFlagName(
       configuration.deprecatedJsInterop,
     ),
+    offline: configuration.offline,
   );
 }
 

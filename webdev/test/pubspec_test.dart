@@ -6,21 +6,65 @@ import 'package:test/test.dart';
 import 'package:webdev/src/pubspec.dart';
 import 'package:yaml/yaml.dart';
 
-/// A lock file with hosted `build_runner` and `build_web_compilers`, and no
-/// `build_daemon`, so checking it does not need the network.
-PubspecLock _lockWith({required String buildWebCompilersVersion}) =>
-    PubspecLock(
-      loadYaml('''
+/// A lock file with hosted `build_runner`, `build_web_compilers`, and optional
+/// `build_daemon`.
+PubspecLock _lockWith({
+  String? buildDaemonVersion,
+  String buildWebCompilersVersion = '4.9.0',
+}) => PubspecLock(
+  loadYaml('''
 build_runner:
   source: hosted
   version: "2.5.0"
 build_web_compilers:
   source: hosted
   version: "$buildWebCompilersVersion"
-''') as YamlMap,
-    );
+${buildDaemonVersion == null ? '' : '''
+build_daemon:
+  source: hosted
+  version: "$buildDaemonVersion"
+'''}''') as YamlMap,
+);
 
 void main() {
+  group('checkPubspecLock with build_daemon', () {
+    test('rejects build_daemon 4.1.2', () async {
+      await expectLater(
+        checkPubspecLock(
+          _lockWith(buildDaemonVersion: '4.1.2'),
+          requireBuildWebCompilers: true,
+          offline: true,
+        ),
+        throwsA(
+          isA<PackageException>()
+              .having(
+                (e) => e.details.single.error,
+                'error',
+                contains('build_daemon'),
+              )
+              .having(
+                (e) => e.details.single.error,
+                'error',
+                contains('dart pub upgrade build_daemon'),
+              )
+              .having(
+                (e) => e.details.single.error,
+                'error',
+                contains('^4.1.3'),
+              ),
+        ),
+      );
+    });
+
+    test('allows build_daemon 4.1.3 or newer', () async {
+      await checkPubspecLock(
+        _lockWith(buildDaemonVersion: '4.1.3'),
+        requireBuildWebCompilers: true,
+        offline: true,
+      );
+    });
+  });
+
   group('checkPubspecLock with deprecated-js-interop', () {
     test('allows an older build_web_compilers without the flag', () async {
       await checkPubspecLock(

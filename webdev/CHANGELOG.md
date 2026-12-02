@@ -1,6 +1,10 @@
 ## 4.1.1-wip
 
 - Locate the Dart SDK and `dart` executable via `package:cli_util` when running in AOT mode.
+- Require `build_daemon: ^4.1.3` in `checkPubspecLock` and avoid failing on
+  `pub.dev` lookups when `--offline` is set or network requests fail.
+- Catch `MissingPortFile` when connecting to the build daemon and report an
+  actionable `DaemonException` instead of an unhandled exception.
 
 ## 4.1.0
 

@@ -140,9 +140,10 @@ class PubspecLock {
 }
 
 Future<List<PackageExceptionDetails>> _validateBuildDaemonVersion(
-  PubspecLock pubspecLock,
-) async {
-  final buildDaemonConstraint = '^4.0.0';
+  PubspecLock pubspecLock, {
+  bool offline = false,
+}) async {
+  const buildDaemonConstraint = '^4.1.3';
 
   final issues = <PackageExceptionDetails>[];
 
@@ -153,13 +154,14 @@ Future<List<PackageExceptionDetails>> _validateBuildDaemonVersion(
 
   // Only warn of build_daemon issues if they have a dependency on the package.
   if (buildDaemonIssues.any((issue) => !issue._missingDependency)) {
-    final info = await _latestPackageInfo();
+    final info = offline ? null : await _latestPackageInfo();
     final issuePreamble =
         'This version of webdev does not support the `build_daemon` '
         'protocol used by your version of `build_runner`.';
     // Check if the newer version supports the `build_daemon` transitive version
     // used by their application.
-    if (info.isNewer &&
+    if (info != null &&
+        info.isNewer &&
         pubspecLock
             .checkPackage('build_daemon', info.buildDaemonConstraint)
             .isEmpty) {
@@ -174,8 +176,9 @@ Future<List<PackageExceptionDetails>> _validateBuildDaemonVersion(
       issues.add(
         PackageExceptionDetails._(
           '$issuePreamble\n'
-          'Please add a dev dependency on `build_daemon` with constraint: '
-          '$buildDaemonConstraint',
+          'Try upgrading `build_daemon` in your project '
+          '(`dart pub upgrade build_daemon`), or add a dev dependency on '
+          '`build_daemon: $buildDaemonConstraint`.',
         ),
       );
     }
@@ -202,6 +205,7 @@ Future<void> checkPubspecLock(
   PubspecLock pubspecLock, {
   required bool requireBuildWebCompilers,
   String? deprecatedJsInteropArgument,
+  bool offline = false,
 }) async {
   final issues = <PackageExceptionDetails>[];
   final buildRunnerIssues = pubspecLock.checkPackage(
@@ -221,7 +225,9 @@ Future<void> checkPubspecLock(
   }
 
   if (buildRunnerIssues.isEmpty) {
-    issues.addAll(await _validateBuildDaemonVersion(pubspecLock));
+    issues.addAll(
+      await _validateBuildDaemonVersion(pubspecLock, offline: offline),
+    );
   }
 
   if (issues.isNotEmpty) {
@@ -255,26 +261,36 @@ class _PackageInfo {
   _PackageInfo(this.version, this.buildDaemonConstraint, this.isNewer);
 }
 
-/// Returns the package info for the latest webdev release.
-Future<_PackageInfo> _latestPackageInfo() async {
-  final response = await get(
-    Uri.parse('https://pub.dev/api/packages/webdev'),
-    headers: {HttpHeaders.userAgentHeader: 'webdev $packageVersion'},
-  );
-  final responseObj = json.decode(response.body);
-  final pubspec = Pubspec.fromJson(
-    responseObj['latest']['pubspec'] as Map<String, dynamic>,
-  );
-  final buildDaemonDependency = pubspec.dependencies['build_daemon'];
-  // This should never be satisfied.
-  var buildDaemonConstraint = VersionConstraint.parse('0.0.0');
-  if (buildDaemonDependency is HostedDependency) {
-    buildDaemonConstraint = buildDaemonDependency.version;
+/// Returns the package info for the latest webdev release, or `null` if it
+/// cannot be fetched.
+Future<_PackageInfo?> _latestPackageInfo() async {
+  try {
+    final response = await get(
+      Uri.parse('https://pub.dev/api/packages/webdev'),
+      headers: {HttpHeaders.userAgentHeader: 'webdev $packageVersion'},
+    );
+    if (response.statusCode != HttpStatus.ok) {
+      return null;
+    }
+    if (json.decode(response.body) case {
+      'latest': {'pubspec': final Map<String, Object?> pubspecJson},
+    }) {
+      final pubspec = Pubspec.fromJson(pubspecJson);
+      final buildDaemonDependency = pubspec.dependencies['build_daemon'];
+      // This should never be satisfied.
+      var buildDaemonConstraint = VersionConstraint.parse('0.0.0');
+      if (buildDaemonDependency is HostedDependency) {
+        buildDaemonConstraint = buildDaemonDependency.version;
+      }
+      final currentVersion = Version.parse(packageVersion);
+      final pubspecVersion = pubspec.version;
+      final isNewer = (pubspecVersion == null)
+          ? true
+          : currentVersion.compareTo(pubspecVersion) < 0;
+      return _PackageInfo(pubspec.version, buildDaemonConstraint, isNewer);
+    }
+    return null;
+  } on Exception {
+    return null;
   }
-  final currentVersion = Version.parse(packageVersion);
-  final pubspecVersion = pubspec.version;
-  final isNewer = (pubspecVersion == null)
-      ? true
-      : currentVersion.compareTo(pubspecVersion) < 0;
-  return _PackageInfo(pubspec.version, buildDaemonConstraint, isNewer);
 }
