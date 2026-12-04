@@ -30,6 +30,8 @@ Logger _logger = Logger('WebDevServer');
 const reloadedSourcesFileName = 'reloaded_sources.json';
 const jsLibraryBundleExtension = '.ddc.js';
 const multiRootScheme = 'org-dartlang-app';
+const _localhost = 'localhost';
+const _wildcardHostnames = <String>{'any', '0.0.0.0', '::'};
 
 /// A custom [SdkConfigurationProvider] that resolves the SDK directory
 /// using the `dartPath` from `util.dart`.
@@ -139,7 +141,9 @@ class WebDevServer {
       pipeline = pipeline.addMiddleware(logRequests());
     }
 
-    pipeline = pipeline.addMiddleware(interceptFavicon);
+    pipeline = pipeline
+        .addMiddleware(validateHostHeader(options.configuration.hostname))
+        .addMiddleware(interceptFavicon);
 
     /// JSON-ifiable list of sources that were reloaded in this restart and
     /// follows the following format:
@@ -445,4 +449,36 @@ String ddcUriToLibraryId(Uri uri) {
     jsPath.length - jsLibraryBundleExtension.length,
   );
   return '$prefix.dart';
+}
+
+/// Returns a [Middleware] that validates the HTTP `Host` header to protect
+/// against DNS rebinding attacks.
+Middleware validateHostHeader(String hostname) {
+  final normalizedHostname =
+      Uri.tryParse('http://$hostname')?.host ?? hostname.toLowerCase();
+  if (_wildcardHostnames.contains(normalizedHostname)) {
+    return (innerHandler) => innerHandler;
+  }
+
+  return (Handler innerHandler) {
+    return (Request request) {
+      final hostHeaders = request.headersAll[HttpHeaders.hostHeader];
+      final host = hostHeaders != null && hostHeaders.length == 1
+          ? Uri.tryParse('http://${hostHeaders.single}')?.host
+          : null;
+      if (host == null ||
+          host.isEmpty ||
+          (host != _localhost &&
+              host != normalizedHostname &&
+              InternetAddress.tryParse(host) == null)) {
+        _logger.warning(
+          'Rejected request with Host '
+          '"${request.headers[HttpHeaders.hostHeader]}". '
+          'Pass --$hostnameFlag to allow this host.',
+        );
+        return Response.forbidden('Forbidden');
+      }
+      return innerHandler(request);
+    };
+  };
 }
