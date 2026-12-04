@@ -1,6 +1,7 @@
 ## 4.1.1-wip
 
 - Locate the Dart SDK and `dart` executable via `package:cli_util` when running in AOT mode.
+- Validate the HTTP `Host` header on `WebDevServer` requests to protect against DNS rebinding attacks (use `--hostname` to allow non-loopback hostnames).
 
 ## 4.1.0
 
