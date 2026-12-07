@@ -454,26 +454,23 @@ String ddcUriToLibraryId(Uri uri) {
 /// Returns a [Middleware] that validates the HTTP `Host` header to protect
 /// against DNS rebinding attacks.
 Middleware validateHostHeader(String hostname) {
-  final normalizedHostname =
-      Uri.tryParse('http://$hostname')?.host ?? hostname.toLowerCase();
+  final normalizedHostname = hostname.toLowerCase();
   if (_wildcardHostnames.contains(normalizedHostname)) {
     return (innerHandler) => innerHandler;
   }
 
   return (Handler innerHandler) {
     return (Request request) {
-      final hostHeaders = request.headersAll[HttpHeaders.hostHeader];
-      final host = hostHeaders != null && hostHeaders.length == 1
-          ? Uri.tryParse('http://${hostHeaders.single}')?.host
+      final hostHeader = request.headers[HttpHeaders.hostHeader];
+      final host = hostHeader != null
+          ? Uri.tryParse('http://$hostHeader')?.host
           : null;
       if (host == null ||
-          host.isEmpty ||
           (host != _localhost &&
               host != normalizedHostname &&
               InternetAddress.tryParse(host) == null)) {
         _logger.warning(
-          'Rejected request with Host '
-          '"${request.headers[HttpHeaders.hostHeader]}". '
+          'Rejected request with Host "$hostHeader". '
           'Pass --$hostnameFlag to allow this host.',
         );
         return Response.forbidden('Forbidden');
