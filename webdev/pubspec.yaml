@@ -61,5 +61,5 @@ dependency_overrides:
   dwds_test_common:
     git:
       url: https://github.com/dart-lang/sdk.git
-      ref: cc67fadefe24678e7f020fe42cbb41fed2cd6f0c
+      ref: b3742c372ea97ae5c5d1fb8d4d39a0d53a00758e
       path: pkg/dwds_test_common
