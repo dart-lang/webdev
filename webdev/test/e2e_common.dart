@@ -404,7 +404,7 @@ void e2eTests({required TestRunner testRunner}) {
           var result = await vmService.evaluate(
             isolateId,
             libraryId,
-            '(document?.body?.children?.first as SpanElement)?.text',
+            'document.body?.firstElementChild?.textContent',
           );
 
           expect(
