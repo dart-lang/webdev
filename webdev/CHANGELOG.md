@@ -1,7 +1,8 @@
-## 4.1.1-wip
+## 5.0.0
 
+- **Breaking**: Validate the HTTP `Host` header on `WebDevServer` requests to protect against DNS rebinding attacks (use `--hostname` to allow non-loopback hostnames).
+- **Breaking**: Require `package:dwds` `^28.0.0`, `package:dds` `^6.0.0`, and `package:sse` `^5.0.0`.
 - Locate the Dart SDK and `dart` executable via `package:cli_util` when running in AOT mode.
-- Validate the HTTP `Host` header on `WebDevServer` requests to protect against DNS rebinding attacks (use `--hostname` to allow non-loopback hostnames).
 
 ## 4.1.0
 
