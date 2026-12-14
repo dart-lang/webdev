@@ -6,6 +6,8 @@ on:
   pull_request:
     types: [synchronize, opened, reopened, labeled, unlabeled]
 
+permissions: {}
+
 jobs:
   do-not-submit:
     if: ${{ contains(github.event.*.labels.*.name, 'do-not-submit') }}
