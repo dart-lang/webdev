@@ -8,6 +8,9 @@ on:
     paths:
       - '**/*.dart'
 
+permissions:
+  contents: read
+
 jobs:
   changelog-reminder:
     if: ${{ !contains(github.event.*.labels.*.name, 'changelog-not-required') }}

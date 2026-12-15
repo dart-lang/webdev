@@ -6,6 +6,9 @@ on:
   schedule:
     - cron: "00 14 * * *" # Everyday at 3:00 PM UTC (8:00 AM PST)
 
+permissions:
+  contents: read
+
 env:
   PUB_ENVIRONMENT: bot.github
   DISPLAY: ":99"
