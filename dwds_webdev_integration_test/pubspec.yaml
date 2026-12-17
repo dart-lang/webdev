@@ -32,6 +32,11 @@ dependency_overrides:
       url: https://github.com/dart-lang/sdk.git
       ref: main
       path: pkg/dart_runtime_service_dds
+  dds:
+    git:
+      url: https://github.com/dart-lang/sdk.git
+      ref: main
+      path: pkg/dds
   dwds:
     git:
       url: https://github.com/dart-lang/sdk.git
