@@ -21,6 +21,11 @@ enum StreamType { stdout, stderr }
 
 const processTimeout = Duration(minutes: 1);
 
+const _globalActivateDeprecationWarning = '''
+Warning: `dart pub global activate` is deprecated and will be removed in Dart 4.0.
+Use `dart install <package>` instead.
+Learn more: https://dart.dev/go/pub-global-migration''';
+
 void main() {
   Process? createProcess;
   Process? activateProcess;
@@ -43,6 +48,7 @@ void main() {
   Future<void> expectStdoutAndCleanExit(
     Process process, {
     required String expectedStdout,
+    bool allowGlobalActivateDeprecation = false,
   }) async {
     final stdoutCompleter = _captureOutput(
       process,
@@ -64,7 +70,13 @@ void main() {
       // cleanly:
       reason: 'stderr: $stderrLogs, stdout: $stdoutLogs',
     );
-    expect(stderrLogs, isEmpty);
+    final unexpectedStderr = allowGlobalActivateDeprecation
+        ? stderrLogs
+              .replaceAll('\r\n', '\n')
+              .replaceAll(_globalActivateDeprecationWarning, '')
+              .trim()
+        : stderrLogs;
+    expect(unexpectedStderr, isEmpty);
     expect(stdoutLogs, contains(expectedStdout));
   }
 
@@ -141,6 +153,7 @@ void main() {
     await expectStdoutAndCleanExit(
       activateProcess!,
       expectedStdout: 'Activated webdev',
+      allowGlobalActivateDeprecation: true,
     );
 
     // Verify that `webdev serve` works for our new app:
@@ -188,6 +201,7 @@ void main() {
     await expectStdoutAndCleanExit(
       activateProcess!,
       expectedStdout: 'Activated webdev',
+      allowGlobalActivateDeprecation: true,
     );
 
     // Verify that `webdev serve` works for our new app:

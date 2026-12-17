@@ -22,6 +22,21 @@ dev_dependencies:
 # DWDS and its shared test suites live in the Dart SDK. Always test against the
 # latest versions there.
 dependency_overrides:
+  dart_runtime_service:
+    git:
+      url: https://github.com/dart-lang/sdk.git
+      ref: main
+      path: pkg/dart_runtime_service
+  dart_runtime_service_dds:
+    git:
+      url: https://github.com/dart-lang/sdk.git
+      ref: main
+      path: pkg/dart_runtime_service_dds
+  dds:
+    git:
+      url: https://github.com/dart-lang/sdk.git
+      ref: main
+      path: pkg/dds
   dwds:
     git:
       url: https://github.com/dart-lang/sdk.git
