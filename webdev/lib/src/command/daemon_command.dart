@@ -16,6 +16,7 @@ import '../daemon/daemon.dart';
 import '../daemon/daemon_domain.dart';
 import '../logging.dart';
 import '../pubspec.dart';
+import '../sdk_version.dart';
 import '../serve/dev_workflow.dart';
 import '../serve/utils.dart';
 import 'configuration.dart';
@@ -71,6 +72,7 @@ class DaemonCommand extends Command<int> {
       ),
     );
     configureLogWriter(configuration.verbose);
+    validateSdkVersion();
     // Validate the pubspec first to ensure we are in a Dart project.
     try {
       await validatePubspecLock(configuration);
