@@ -26,6 +26,20 @@ void serveHttpRequests(
   }, onError: onError);
 }
 
-final String dartPath =
-    cli_util.dartExecutable ??
-    (throw StateError('Unable to locate the Dart SDK.'));
+/// Whether webdev is running as a compiled executable, for example after
+/// `dart install webdev`, and not from source or a snapshot.
+final bool isAotMode =
+    !Platform.script.path.endsWith('.dart') &&
+    !Platform.script.path.endsWith('.snapshot') &&
+    !Platform.script.path.endsWith('.dill');
+
+/// The `dart` executable of the Dart SDK that webdev uses to build and debug.
+///
+/// From source or a snapshot this is the `dart` that is running webdev, so
+/// the SDK files always match the running VM. A compiled executable is not
+/// part of an SDK, so `package:cli_util` looks for one in `DART_ROOT`,
+/// `DART_SDK`, `PATH` and `FLUTTER_ROOT`.
+final String dartPath = isAotMode
+    ? cli_util.dartExecutable ??
+          (throw StateError('Unable to locate the Dart SDK.'))
+    : Platform.resolvedExecutable;

@@ -14,8 +14,9 @@ import 'package:webdev/src/serve/utils.dart';
 import 'package:webdev/src/util.dart';
 
 void main() {
-  test('dartPath resolves via cli_util', () {
-    expect(File(dartPath).existsSync(), isTrue);
+  test('dartPath is the dart executable running the test', () {
+    expect(isAotMode, isFalse);
+    expect(dartPath, Platform.resolvedExecutable);
   });
 
   late Directory from;

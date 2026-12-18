@@ -2,7 +2,7 @@ A command-line tool for developing and deploying web applications with Dart.
 
 ## Requirements
 
-The latest release of `webdev` requires Dart SDK `2.18.0` or later.
+The latest release of `webdev` requires Dart SDK `3.14.0` or later.
 
 To use `webdev` with a package, make sure you have entries in `pubspec.yaml`
 similar to:
@@ -18,13 +18,23 @@ dev_dependencies:
 ## Installation
 
 `webdev` is not meant to be used as a dependency. Instead, it should be
-["activated"][activating].
+installed with [`dart install`][dart install].
 
 ```console
-$ dart pub global activate webdev
+$ dart install webdev
 ```
 
-Learn more about activating and using packages [here][pub global].
+`dart install` compiles `webdev` with the Dart SDK that runs the command, and
+`webdev` only works with that version of the Dart SDK. After you upgrade or
+switch to another Dart SDK version, run `dart install webdev` again. If the
+versions are different, `webdev` reports an error and does not run.
+
+If you previously activated `webdev` with `dart pub global activate`, deactivate
+that copy so it is not the one found on your `PATH`:
+
+```console
+$ dart pub global deactivate webdev
+```
 
 ## Usage
 
@@ -172,5 +182,4 @@ Run "webdev help" to see global options.
 
 ```
 
-[activating]: https://dart.dev/tools/pub/cmd/pub-global#activating-a-package
-[pub global]: https://dart.dev/tools/pub/cmd/pub-global
+[dart install]: https://dart.dev/tools/dart-install
