@@ -273,13 +273,6 @@ class WebDevServer {
         }
       }
 
-      // Check that we're running from a compiled binary (like webdev.exe) and not
-      // from source or snapshot.
-      final isAotMode =
-          !Platform.script.path.endsWith('.dart') &&
-          !Platform.script.path.endsWith('.snapshot') &&
-          !Platform.script.path.endsWith('.dill');
-
       var useAotDdc = false;
       if (isAotMode) {
         final sdkDir = p.dirname(p.dirname(dartPath));

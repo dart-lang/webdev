@@ -10,6 +10,7 @@ import 'package:logging/logging.dart';
 
 import '../logging.dart';
 import '../pubspec.dart';
+import '../sdk_version.dart';
 import '../serve/dev_workflow.dart';
 import 'configuration.dart';
 import 'shared.dart';
@@ -135,6 +136,7 @@ refresh: Performs a full page refresh.
     Configuration configuration;
     configuration = Configuration.fromArgs(argResults);
     configureLogWriter(configuration.verbose);
+    validateSdkVersion();
     try {
       await validatePubspecLock(configuration);
     } on PackageException catch (e) {

@@ -17,6 +17,7 @@ import 'package:logging/logging.dart' as logging;
 import '../daemon_client.dart';
 import '../logging.dart';
 import '../pubspec.dart';
+import '../sdk_version.dart';
 import 'configuration.dart';
 import 'shared.dart';
 
@@ -52,6 +53,7 @@ class BuildCommand extends Command<int> {
 
     final configuration = Configuration.fromArgs(argResults);
     configureLogWriter(configuration.verbose);
+    validateSdkVersion();
 
     List<String> arguments;
     try {

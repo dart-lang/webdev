@@ -1,3 +1,7 @@
+## 5.1.0-wip
+- Report an error when `webdev` is installed with `dart install` and the Dart SDK version is different from the version that compiled it, for example after upgrading the Dart SDK without running `dart install webdev` again.
+- Update the README install instructions to use `dart install webdev`.
+
 ## 5.0.0
 
 - **Breaking**: Validate the HTTP `Host` header on `WebDevServer` requests to protect against DNS rebinding attacks (use `--hostname` to allow non-loopback hostnames).
